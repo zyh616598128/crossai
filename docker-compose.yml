@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  # MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: crossai-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: crossai123456
+      MYSQL_DATABASE: crossai
+      MYSQL_USER: crossai
+      MYSQL_PASSWORD: crossai123456
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/conf.d:/etc/mysql/conf.d
+    networks:
+      - crossai-network
+    restart: always
+
+  # Redis 缓存
+  redis:
+    image: redis:7-alpine
+    container_name: crossai-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - crossai-network
+    restart: always
+    command: redis-server --appendonly yes
+
+  # 后端服务
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: crossai-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: crossai
+      DB_PASSWORD: crossai123456
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      AI_API_KEY: ${AI_API_KEY}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.deepseek.com}
+      AI_MODEL: ${AI_MODEL:-deepseek-chat}
+      JWT_SECRET: ${JWT_SECRET:-crossai-production-secret-key-2026-change-me}
+      WECHAT_APPID: ${WECHAT_APPID}
+      WECHAT_MCHID: ${WECHAT_MCHID}
+      WECHAT_NOTIFY_URL: ${WECHAT_NOTIFY_URL}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - crossai-network
+    restart: always
+
+  # 前端服务
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: crossai-frontend
+    environment:
+      VITE_API_BASE_URL: /api
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - crossai-network
+    restart: always
+
+networks:
+  crossai-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  redis_data:

@@ -1,0 +1,77 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: crossai-backend
+  
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/crossai?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:your_password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 0
+
+# Spring AI 配置（使用 DeepSeek 或通义千问）
+spring:
+  ai:
+    openai:
+      api-key: ${AI_API_KEY:your_api_key}
+      base-url: ${AI_BASE_URL:https://api.deepseek.com}
+      chat:
+        options:
+          model: ${AI_MODEL:deepseek-chat}
+          temperature: 0.7
+
+# JWT 配置
+jwt:
+  secret: ${JWT_SECRET:crossai-secret-key-change-in-production-2026}
+  expiration: ${JWT_EXPIRATION:86400000}  # 24 小时
+
+# 额度配置
+quota:
+  free:
+    monthly: 10  # 免费用户每月 10 次
+  plans:
+    - id: plan_monthly_99
+      name: 基础版
+      price: 9900  # 分
+      monthly-quota: 100
+    - id: plan_monthly_199
+      name: 专业版
+      price: 19900
+      monthly-quota: 500
+    - id: plan_monthly_299
+      name: 企业版
+      price: 29900
+      monthly-quota: 2000
+
+# 微信支付配置
+wechat:
+  pay:
+    appid: ${WECHAT_APPID:}
+    mchid: ${WECHAT_MCHID:}
+    private-key-path: ${WECHAT_PRIVATE_KEY_PATH:}
+    serial-no: ${WECHAT_SERIAL_NO:}
+    api-v3-key: ${WECHAT_API_V3_KEY:}
+    notify-url: ${WECHAT_NOTIFY_URL:https://yourdomain.com/api/payment/callback/wechat}
+
+# 日志
+logging:
+  level:
+    com.crossai: DEBUG
+    org.springframework.ai: DEBUG
