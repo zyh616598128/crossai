@@ -2,7 +2,7 @@
   <div class="translate-page">
     <el-card>
       <h2>多语言翻译</h2>
-      <p class="desc">电商语境翻译，支持英/日/德/法/西等语言</p>
+      <p class="desc">电商语境翻译，支持中英/日/德/法/西等语言互译</p>
       
       <el-form :model="form" label-width="100px">
         <el-form-item label="原文">
@@ -30,6 +30,7 @@
           <el-col :span="8">
             <el-form-item label="目标语言">
               <el-select v-model="form.targetLang" style="width: 100%">
+                <el-option label="中文" value="zh" />
                 <el-option label="英语" value="en" />
                 <el-option label="日语" value="ja" />
                 <el-option label="德语" value="de" />

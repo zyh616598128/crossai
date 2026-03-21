@@ -28,6 +28,7 @@
           <el-col :xs="24" :sm="8">
             <el-form-item label="语言">
               <el-select v-model="form.language" style="width: 100%" placeholder="选择语言">
+                <el-option label="中文" value="zh" />
                 <el-option label="英语" value="en" />
                 <el-option label="日语" value="ja" />
                 <el-option label="德语" value="de" />

@@ -45,6 +45,12 @@ const routes = [
     name: 'Profile',
     component: () => import('@/views/Profile.vue'),
     meta: { requiresAuth: true }
+  },
+  {
+    path: '/chinese-support',
+    name: 'ChineseSupport',
+    component: () => import('@/views/ChineseSupport.vue'),
+    meta: { requiresAuth: false }
   }
 ]
 

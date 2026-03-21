@@ -7,8 +7,8 @@ spring:
   
   datasource:
     url: jdbc:mysql://localhost:3306/crossai?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: root
-    password: 
+    username: crossai
+    password: crossai123
     driver-class-name: com.mysql.cj.jdbc.Driver
   
   jpa:
@@ -28,8 +28,8 @@ spring:
   
   ai:
     openai:
-      api-key: ${AI_API_KEY:sk-90c3a7fae6654cad8f290eb04503c448}
-      base-url: ${AI_BASE_URL:https://api.deepseek.com}
+      api-key: ${AI_API_KEY:sk-sp-NnNfmrZtNMQMorOb2VgAHyD9idOYyclbpfkSr08EicDLmHt1}
+      base-url: ${AI_BASE_URL:https://api.lkeap.cloud.tencent.com/coding/v3}
       chat:
         options:
           model: ${AI_MODEL:deepseek-chat}
@@ -37,7 +37,7 @@ spring:
 
 # JWT 配置
 jwt:
-  secret: ${JWT_SECRET:crossai-secret-key-change-in-production-2026}
+  secret: ${JWT_SECRET:crossai-production-secret-key-2026-must-be-at-least-256-bits-long}
   expiration: ${JWT_EXPIRATION:86400000}  # 24 小时
 
 # 额度配置

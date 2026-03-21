@@ -5,7 +5,7 @@
       <p class="subtitle">跨境电商 AI 助手 - 30 秒生成高转化 Listing</p>
       
       <el-row :gutter="15" class="feature-cards">
-        <el-col :xs="24" :sm="8" :md="8">
+        <el-col :xs="24" :sm="6" :md="6">
           <el-card shadow="hover" class="feature-card" @click="$router.push('/generate')">
             <div class="icon-wrapper">
               <el-icon :size="50"><Edit /></el-icon>
@@ -14,7 +14,7 @@
             <p>输入关键词，AI 自动生成标题和五点描述</p>
           </el-card>
         </el-col>
-        <el-col :xs="24" :sm="8" :md="8">
+        <el-col :xs="24" :sm="6" :md="6">
           <el-card shadow="hover" class="feature-card" @click="$router.push('/optimize')">
             <div class="icon-wrapper">
               <el-icon :size="50"><MagicStick /></el-icon>
@@ -23,13 +23,22 @@
             <p>一键优化现有 Listing，提升转化率</p>
           </el-card>
         </el-col>
-        <el-col :xs="24" :sm="8" :md="8">
+        <el-col :xs="24" :sm="6" :md="6">
           <el-card shadow="hover" class="feature-card" @click="$router.push('/translate')">
             <div class="icon-wrapper">
               <el-icon :size="50"><Translate /></el-icon>
             </div>
             <h3>多语言翻译</h3>
-            <p>电商语境翻译，支持英/日/德/法/西</p>
+            <p>电商语境翻译，支持中英/日/德/法/西</p>
+          </el-card>
+        </el-col>
+        <el-col :xs="24" :sm="6" :md="6">
+          <el-card shadow="hover" class="feature-card" @click="$router.push('/chinese-support')">
+            <div class="icon-wrapper">
+              <el-icon :size="50"><UserFilled /></el-icon>
+            </div>
+            <h3>中文支持</h3>
+            <p>专为中国卖家定制的中文AI功能</p>
           </el-card>
         </el-col>
       </el-row>
@@ -46,6 +55,7 @@
 
 <script setup>
 import { useUserStore } from '@/stores/user'
+import { Edit, MagicStick, Translate, UserFilled } from '@element-plus/icons-vue'
 const userStore = useUserStore()
 </script>
 
