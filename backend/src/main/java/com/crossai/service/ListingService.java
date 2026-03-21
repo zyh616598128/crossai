@@ -51,13 +51,13 @@ public class ListingService {
         Listing listing = new Listing();
         listing.setUserId(userId);
         listing.setTitle(dto.getTitle());
-        listing.setBulletPoints(dto.getBulletPointsJson());
         listing.setDescription(dto.getDescription());
         listing.setKeywords(keywords);
         listing.setPlatform(platform);
         listing.setLanguage(language);
         listing.setOptimizeType("generate");
         listing.setTokenUsed(tokenUsed);
+        listing.setBulletPoints(dto.getBulletPointsJson(objectMapper));
         
         listingRepository.save(listing);
         
@@ -103,7 +103,7 @@ public class ListingService {
         Listing listing = new Listing();
         listing.setUserId(userId);
         listing.setTitle(dto.getTitle());
-        listing.setBulletPoints(dto.getBulletPointsJson());
+        listing.setBulletPoints(dto.getBulletPointsJson(objectMapper));
         listing.setDescription(dto.getDescription());
         listing.setPlatform("amazon");
         listing.setLanguage("en");
@@ -254,9 +254,9 @@ public class ListingService {
         private String description;
         private String[] changes;
         
-        public String getBulletPointsJson() {
+        public String getBulletPointsJson(ObjectMapper mapper) {
             try {
-                return objectMapper.writeValueAsString(bulletPoints);
+                return mapper.writeValueAsString(bulletPoints);
             } catch (JsonProcessingException e) {
                 return "[]";
             }

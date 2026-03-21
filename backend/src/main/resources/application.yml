@@ -6,9 +6,9 @@ spring:
     name: crossai-backend
   
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/crossai?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
-    username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:your_password}
+    url: jdbc:mysql://localhost:3306/crossai?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 
     driver-class-name: com.mysql.cj.jdbc.Driver
   
   jpa:
@@ -25,12 +25,10 @@ spring:
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
       database: 0
-
-# Spring AI 配置（使用 DeepSeek 或通义千问）
-spring:
+  
   ai:
     openai:
-      api-key: ${AI_API_KEY:your_api_key}
+      api-key: ${AI_API_KEY:sk-90c3a7fae6654cad8f290eb04503c448}
       base-url: ${AI_BASE_URL:https://api.deepseek.com}
       chat:
         options:

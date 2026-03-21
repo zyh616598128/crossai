@@ -1,27 +1,33 @@
 <template>
   <div class="home">
     <el-card class="welcome-card">
-      <h1>欢迎使用 CrossAI</h1>
+      <h1 class="main-title">欢迎使用 CrossAI</h1>
       <p class="subtitle">跨境电商 AI 助手 - 30 秒生成高转化 Listing</p>
       
-      <el-row :gutter="20" class="feature-cards">
-        <el-col :span="8">
-          <el-card shadow="hover" @click="$router.push('/generate')">
-            <el-icon :size="40"><Edit /></el-icon>
+      <el-row :gutter="15" class="feature-cards">
+        <el-col :xs="24" :sm="8" :md="8">
+          <el-card shadow="hover" class="feature-card" @click="$router.push('/generate')">
+            <div class="icon-wrapper">
+              <el-icon :size="50"><Edit /></el-icon>
+            </div>
             <h3>Listing 生成</h3>
             <p>输入关键词，AI 自动生成标题和五点描述</p>
           </el-card>
         </el-col>
-        <el-col :span="8">
-          <el-card shadow="hover" @click="$router.push('/optimize')">
-            <el-icon :size="40"><MagicStick /></el-icon>
+        <el-col :xs="24" :sm="8" :md="8">
+          <el-card shadow="hover" class="feature-card" @click="$router.push('/optimize')">
+            <div class="icon-wrapper">
+              <el-icon :size="50"><MagicStick /></el-icon>
+            </div>
             <h3>Listing 优化</h3>
             <p>一键优化现有 Listing，提升转化率</p>
           </el-card>
         </el-col>
-        <el-col :span="8">
-          <el-card shadow="hover" @click="$router.push('/translate')">
-            <el-icon :size="40"><Translate /></el-icon>
+        <el-col :xs="24" :sm="8" :md="8">
+          <el-card shadow="hover" class="feature-card" @click="$router.push('/translate')">
+            <div class="icon-wrapper">
+              <el-icon :size="50"><Translate /></el-icon>
+            </div>
             <h3>多语言翻译</h3>
             <p>电商语境翻译，支持英/日/德/法/西</p>
           </el-card>
@@ -29,7 +35,7 @@
       </el-row>
       
       <div class="cta-section" v-if="!userStore.isLoggedIn">
-        <el-button type="primary" size="large" @click="$router.push('/register')">
+        <el-button type="primary" size="large" @click="$router.push('/register')" class="cta-btn">
           免费注册，立即体验
         </el-button>
         <p class="note">新用户赠送 10 次免费额度</p>
@@ -51,57 +57,120 @@ const userStore = useUserStore()
 
 .welcome-card {
   text-align: center;
-  padding: 40px 20px;
+  padding: 30px 20px;
+  border-radius: 12px;
 }
 
-.welcome-card h1 {
-  font-size: 36px;
+.main-title {
+  font-size: 32px;
   color: #303133;
   margin-bottom: 10px;
+  font-weight: 600;
 }
 
 .subtitle {
-  font-size: 18px;
+  font-size: 16px;
   color: #909399;
-  margin-bottom: 40px;
+  margin-bottom: 30px;
 }
 
 .feature-cards {
-  margin-bottom: 40px;
+  margin-bottom: 30px;
 }
 
-.feature-cards .el-card {
+.feature-card {
   cursor: pointer;
-  transition: transform 0.3s;
-  padding: 30px 20px;
+  transition: all 0.3s;
+  padding: 25px 15px;
+  height: 100%;
+  border-radius: 10px;
 }
 
-.feature-cards .el-card:hover {
+.feature-card:hover {
   transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
 }
 
-.feature-cards h3 {
+.icon-wrapper {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  color: white;
+}
+
+.feature-card h3 {
   margin: 15px 0 10px;
   color: #303133;
+  font-size: 18px;
 }
 
-.feature-cards p {
+.feature-card p {
   color: #909399;
   font-size: 14px;
+  line-height: 1.5;
 }
 
 .cta-section {
-  margin-top: 40px;
+  margin-top: 30px;
 }
 
-.cta-section .el-button {
+.cta-btn {
   padding: 15px 40px;
-  font-size: 18px;
+  font-size: 16px;
+  border-radius: 25px;
 }
 
 .note {
   margin-top: 15px;
   color: #909399;
-  font-size: 14px;
+  font-size: 13px;
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .welcome-card {
+    padding: 20px 15px;
+  }
+  
+  .main-title {
+    font-size: 24px;
+  }
+  
+  .subtitle {
+    font-size: 14px;
+  }
+  
+  .feature-card {
+    margin-bottom: 15px;
+    padding: 20px 15px;
+  }
+  
+  .icon-wrapper {
+    width: 60px;
+    height: 60px;
+  }
+  
+  .icon-wrapper .el-icon {
+    font-size: 35px !important;
+  }
+  
+  .feature-card h3 {
+    font-size: 16px;
+  }
+  
+  .feature-card p {
+    font-size: 13px;
+  }
+  
+  .cta-btn {
+    padding: 12px 30px;
+    font-size: 15px;
+    width: 100%;
+  }
 }
 </style>

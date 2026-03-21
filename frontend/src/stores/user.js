@@ -1,16 +1,44 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 export const useUserStore = defineStore('user', () => {
-  const userId = ref(localStorage.getItem('userId') || null)
-  const token = ref(localStorage.getItem('token') || null)
-  const email = ref(localStorage.getItem('email') || '')
-  const nickname = ref(localStorage.getItem('nickname') || '')
-  const quotaTotal = ref(parseInt(localStorage.getItem('quotaTotal') || '10'))
-  const quotaUsed = ref(parseInt(localStorage.getItem('quotaUsed') || '0'))
+  // 初始化时从 localStorage 读取
+  const initValue = (key, defaultValue) => {
+    try {
+      const item = localStorage.getItem(key)
+      return item ? (typeof defaultValue === 'number' ? parseInt(item) : item) : defaultValue
+    } catch {
+      return defaultValue
+    }
+  }
+  
+  const userId = ref(initValue('userId', null))
+  const token = ref(initValue('token', null))
+  const email = ref(initValue('email', ''))
+  const nickname = ref(initValue('nickname', ''))
+  const quotaTotal = ref(initValue('quotaTotal', 10))
+  const quotaUsed = ref(initValue('quotaUsed', 0))
   
   const isLoggedIn = computed(() => !!userId.value)
   const quotaRemaining = computed(() => quotaTotal.value - quotaUsed.value)
+  
+  // 监听变化，自动同步到 localStorage
+  watch([userId, token, email, nickname, quotaTotal, quotaUsed], () => {
+    if (userId.value) localStorage.setItem('userId', userId.value)
+    else localStorage.removeItem('userId')
+    
+    if (token.value) localStorage.setItem('token', token.value)
+    else localStorage.removeItem('token')
+    
+    if (email.value) localStorage.setItem('email', email.value)
+    else localStorage.removeItem('email')
+    
+    if (nickname.value) localStorage.setItem('nickname', nickname.value)
+    else localStorage.removeItem('nickname')
+    
+    localStorage.setItem('quotaTotal', quotaTotal.value)
+    localStorage.setItem('quotaUsed', quotaUsed.value)
+  }, { deep: true })
   
   function setUserInfo(info) {
     userId.value = info.userId
@@ -20,12 +48,7 @@ export const useUserStore = defineStore('user', () => {
     quotaTotal.value = info.quotaTotal || 10
     quotaUsed.value = info.quotaUsed || 0
     
-    localStorage.setItem('userId', info.userId)
-    localStorage.setItem('token', info.token)
-    localStorage.setItem('email', info.email)
-    if (info.nickname) localStorage.setItem('nickname', info.nickname)
-    if (info.quotaTotal) localStorage.setItem('quotaTotal', info.quotaTotal)
-    if (info.quotaUsed) localStorage.setItem('quotaUsed', info.quotaUsed)
+    // localStorage 由 watch 自动处理
   }
   
   function logout() {
@@ -35,20 +58,21 @@ export const useUserStore = defineStore('user', () => {
     nickname.value = ''
     quotaTotal.value = 10
     quotaUsed.value = 0
-    
-    localStorage.removeItem('userId')
-    localStorage.removeItem('token')
-    localStorage.removeItem('email')
-    localStorage.removeItem('nickname')
-    localStorage.removeItem('quotaTotal')
-    localStorage.removeItem('quotaUsed')
   }
   
   function updateQuota(quotaInfo) {
     quotaTotal.value = quotaInfo.quotaTotal
     quotaUsed.value = quotaInfo.quotaUsed
-    localStorage.setItem('quotaTotal', quotaInfo.quotaTotal)
-    localStorage.setItem('quotaUsed', quotaInfo.quotaUsed)
+  }
+  
+  // 从 localStorage 恢复状态（页面刷新时调用）
+  function restoreFromStorage() {
+    userId.value = initValue('userId', null)
+    token.value = initValue('token', null)
+    email.value = initValue('email', '')
+    nickname.value = initValue('nickname', '')
+    quotaTotal.value = initValue('quotaTotal', 10)
+    quotaUsed.value = initValue('quotaUsed', 0)
   }
   
   return {
@@ -62,6 +86,7 @@ export const useUserStore = defineStore('user', () => {
     quotaRemaining,
     setUserInfo,
     logout,
-    updateQuota
+    updateQuota,
+    restoreFromStorage
   }
 })
