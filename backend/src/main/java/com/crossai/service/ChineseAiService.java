@@ -2,13 +2,12 @@ package com.crossai.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.ai.chat.client.ChatClient;
 
 @Service
 public class ChineseAiService {
     
     @Autowired
-    private ChatClient chatClient;
+    private TencentAiService tencentAiService;
     
     /**
      * 为中文生成 Listing 优化的 Prompt
@@ -51,10 +50,8 @@ public class ChineseAiService {
         }
         """.formatted(keywords, platform, tone != null ? tone : "professional");
         
-        return chatClient.prompt()
-                .user(prompt)
-                .call()
-                .content();
+        // 传入 null，让 TencentAiService 从环境变量读取模型
+        return tencentAiService.generateContent(prompt, null);
     }
     
     /**
@@ -107,9 +104,6 @@ public class ChineseAiService {
             contextDesc
         );
         
-        return chatClient.prompt()
-                .user(prompt)
-                .call()
-                .content();
+        return tencentAiService.generateContent(prompt, null);
     }
 }

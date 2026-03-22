@@ -2,15 +2,15 @@ package com.crossai.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class AiService {
     
-    private final ChatClient chatClient;
+    @Autowired
+    private TencentAiService tencentAiService;
     
     /**
      * 生成 Listing
@@ -20,10 +20,8 @@ public class AiService {
         
         log.info("调用 AI 生成 Listing，keywords: {}, platform: {}, language: {}", keywords, platform, language);
         
-        String response = chatClient.prompt()
-                .user(prompt)
-                .call()
-                .content();
+        // 传入 null，让 TencentAiService 从环境变量读取模型
+        String response = tencentAiService.generateContent(prompt, null);
         
         log.info("AI 响应：{}", response);
         
@@ -38,10 +36,7 @@ public class AiService {
         
         log.info("调用 AI 优化 Listing，optimizeType: {}", optimizeType);
         
-        String response = chatClient.prompt()
-                .user(prompt)
-                .call()
-                .content();
+        String response = tencentAiService.generateContent(prompt, null);
         
         log.info("AI 响应：{}", response);
         
@@ -56,10 +51,7 @@ public class AiService {
         
         log.info("调用 AI 翻译，{} -> {}", sourceLang, targetLang);
         
-        String response = chatClient.prompt()
-                .user(prompt)
-                .call()
-                .content();
+        String response = tencentAiService.generateContent(prompt, null);
         
         log.info("AI 响应：{}", response);
         

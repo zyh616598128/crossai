@@ -4,18 +4,15 @@ import com.crossai.dto.ListingDTO;
 import com.crossai.model.User;
 import com.crossai.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
 
 @Service
 public class EnhancedListingService {
     
     @Autowired
-    private ChatClient chatClient;
+    private TencentAiService tencentAiService;
     
     @Autowired
     private UserService userService;
@@ -62,11 +59,8 @@ public class EnhancedListingService {
                 tone != null ? tone : "professional"
             );
             
-            // 调用 AI
-            String response = chatClient.prompt()
-                .user(prompt)
-                .call()
-                .content();
+            // 调用 AI，传入 null 让 TencentAiService 从环境变量读取模型
+            String response = tencentAiService.generateContent(prompt, null);
             
             ListingDTO listing = parseListingResponse(response);
             
@@ -96,11 +90,8 @@ public class EnhancedListingService {
         // 构建常规 Prompt
         String prompt = buildRegularListingPrompt(keywords, platform, language, tone);
         
-        // 调用 AI
-        String response = chatClient.prompt()
-            .user(prompt)
-            .call()
-            .content();
+        // 调用 AI，传入 null 让 TencentAiService 从环境变量读取模型
+        String response = tencentAiService.generateContent(prompt, null);
         
         // 解析响应
         ListingDTO listing = parseListingResponse(response);

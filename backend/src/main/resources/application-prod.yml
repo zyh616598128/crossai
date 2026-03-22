@@ -28,10 +28,10 @@ spring:
   ai:
     openai:
       api-key: ${AI_API_KEY:}
-      base-url: ${AI_BASE_URL:https://api.deepseek.com}
+      base-url: ${AI_BASE_URL:https://api.lkeap.cloud.tencent.com/coding/v3}
       chat:
         options:
-          model: ${AI_MODEL:deepseek-chat}
+          model: ${AI_MODEL:hunyuan-2.0-thinking}
           temperature: 0.7
 
 # 日志
