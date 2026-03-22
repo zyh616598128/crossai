@@ -26,7 +26,7 @@
         <el-col :xs="24" :sm="6" :md="6">
           <el-card shadow="hover" class="feature-card" @click="$router.push('/translate')">
             <div class="icon-wrapper">
-              <el-icon :size="50"><Translate /></el-icon>
+              <el-icon :size="50"><Document /></el-icon>
             </div>
             <h3>多语言翻译</h3>
             <p>电商语境翻译，支持中英/日/德/法/西</p>
@@ -55,7 +55,7 @@
 
 <script setup>
 import { useUserStore } from '@/stores/user'
-import { Edit, MagicStick, Translate, UserFilled } from '@element-plus/icons-vue'
+import { Edit, MagicStick, Document, UserFilled } from '@element-plus/icons-vue'
 const userStore = useUserStore()
 </script>
 

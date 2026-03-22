@@ -166,7 +166,7 @@
             尝试中文Listing生成
           </el-button>
           <el-button type="success" size="large" @click="goToTranslate">
-            <el-icon><Translate /></el-icon>
+            <el-icon><Document /></el-icon>
             体验中英互译
           </el-button>
         </div>
@@ -180,7 +180,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { 
   EditPen, Connection, UserFilled, Star, TrendCharts, MagicStick,
-  Edit, Translate 
+  Edit, Document 
 } from '@element-plus/icons-vue'
 
 const router = useRouter()

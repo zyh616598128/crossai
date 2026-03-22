@@ -6,9 +6,9 @@ spring:
     name: crossai-backend
   
   datasource:
-    url: jdbc:mysql://localhost:3306/crossai?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: crossai
-    password: crossai123
+    url: jdbc:mysql://${DB_HOST:mysql}:${DB_PORT:3306}/crossai?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:crossai}
+    password: ${DB_PASSWORD:crossai123456}
     driver-class-name: com.mysql.cj.jdbc.Driver
   
   jpa:

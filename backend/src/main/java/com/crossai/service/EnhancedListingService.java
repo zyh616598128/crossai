@@ -1,13 +1,13 @@
 package com.crossai.service;
 
-import com.crossai.dto.ListingGenerateRequest;
 import com.crossai.dto.ListingDTO;
-import com.crossai.entity.User;
-import com.crossai.mapper.UserMapper;
-import com.crossai.mapper.ListingMapper;
+import com.crossai.model.User;
+import com.crossai.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,10 +21,7 @@ public class EnhancedListingService {
     private UserService userService;
     
     @Autowired
-    private UserMapper userMapper;
-    
-    @Autowired
-    private ListingMapper listingMapper;
+    private UserRepository userRepository;
     
     @Autowired
     private ChineseAiService chineseAiService;
@@ -33,25 +30,22 @@ public class EnhancedListingService {
      * 增强版 Listing 生成 - 支持中文优化
      */
     @Transactional
-    public ListingDTO generateEnhanced(ListingGenerateRequest request, Long userId) {
+    public ListingDTO generateEnhanced(String keywords, String platform, String language, String tone, Long userId) {
         // 检查额度
         userService.checkQuota(userId);
         
-        User user = userMapper.selectById(userId);
+        User user = userRepository.findById(userId).orElseThrow();
         
         ListingDTO listing;
         
         // 根据语言选择不同的处理方式
-        if ("zh".equals(request.getLanguage())) {
+        if ("zh".equals(language)) {
             // 中文特殊处理：理解中文关键词，生成英文Listing
-            listing = generateChineseToEnglishListing(request, user);
+            listing = generateChineseToEnglishListing(keywords, platform, tone, user);
         } else {
             // 其他语言正常处理
-            listing = generateRegularListing(request, user);
+            listing = generateRegularListing(keywords, platform, language, tone, user);
         }
-        
-        // 保存记录
-        saveListingRecord(userId, request, listing);
         
         return listing;
     }
@@ -59,19 +53,25 @@ public class EnhancedListingService {
     /**
      * 中文关键词 -> 英文Listing 生成
      */
-    private ListingDTO generateChineseToEnglishListing(ListingGenerateRequest request, User user) {
+    private ListingDTO generateChineseToEnglishListing(String keywords, String platform, String tone, User user) {
         try {
-            // 使用专门的中文优化服务
-            String response = chineseAiService.buildChineseListingPrompt(
-                request.getKeywords(),
-                request.getPlatform(),
-                request.getTone() != null ? request.getTone() : "professional"
+            // 使用专门的中文优化服务生成 prompt
+            String prompt = chineseAiService.buildChineseListingPrompt(
+                keywords,
+                platform,
+                tone != null ? tone : "professional"
             );
+            
+            // 调用 AI
+            String response = chatClient.prompt()
+                .user(prompt)
+                .call()
+                .content();
             
             ListingDTO listing = parseListingResponse(response);
             
             // 计算token消耗（中文处理通常需要更多tokens）
-            int tokenUsed = estimateChineseTokens(request.getKeywords(), response);
+            int tokenUsed = estimateChineseTokens(keywords, response);
             
             // 扣减额度（中文处理消耗更多）
             int quotaDeduct = calculateChineseQuotaCost(tokenUsed);
@@ -85,16 +85,16 @@ public class EnhancedListingService {
             
         } catch (Exception e) {
             // 降级到常规处理
-            return generateRegularListing(request, user);
+            return generateRegularListing(keywords, platform, "en", tone, user);
         }
     }
     
     /**
      * 常规语言 Listing 生成
      */
-    private ListingDTO generateRegularListing(ListingGenerateRequest request, User user) {
+    private ListingDTO generateRegularListing(String keywords, String platform, String language, String tone, User user) {
         // 构建常规 Prompt
-        String prompt = buildRegularListingPrompt(request);
+        String prompt = buildRegularListingPrompt(keywords, platform, language, tone);
         
         // 调用 AI
         String response = chatClient.prompt()
@@ -120,8 +120,8 @@ public class EnhancedListingService {
     /**
      * 构建常规 Listing 生成 Prompt
      */
-    private String buildRegularListingPrompt(ListingGenerateRequest request) {
-        String languageName = switch(request.getLanguage()) {
+    private String buildRegularListingPrompt(String keywords, String platform, String language, String tone) {
+        String languageName = switch(language) {
             case "en" -> "英语";
             case "ja" -> "日语";
             case "de" -> "德语";
@@ -129,6 +129,8 @@ public class EnhancedListingService {
             case "es" -> "西班牙语";
             default -> "英语";
         };
+        
+        String actualTone = tone != null ? tone : "professional";
         
         return String.format("""
         你是一位资深的 %s 电商运营专家，擅长写高转化率的 Listing。
@@ -152,10 +154,8 @@ public class EnhancedListingService {
           "bulletPoints": ["...", "...", "...", "...", "..."]
         }
         """,
-        languageName, request.getKeywords(), request.getPlatform(), 
-        languageName, request.getTone() != null ? request.getTone() : "professional",
-        request.getTone() != null ? request.getTone() : "professional",
-        languageName);
+        languageName, keywords, platform, 
+        languageName, actualTone, actualTone, languageName);
     }
     
     /**
@@ -225,9 +225,9 @@ public class EnhancedListingService {
                 int arrayEnd = response.indexOf(']', arrayStart);
                 String arrayContent = response.substring(arrayStart + 1, arrayEnd);
                 
-                String[] points = arrayContent.split(",\\s*(?=\\()");
+                String[] points = arrayContent.split(",\\s*(?=\\(");
                 for (String point : points) {
-                    String cleanPoint = point.replaceAll("\\\"|\)|\\(", "").trim();
+                    String cleanPoint = point.replaceAll("[\"()\\[\\]]", "").trim();
                     if (!cleanPoint.isEmpty()) {
                         dto.getBulletPoints().add(cleanPoint);
                     }
@@ -239,16 +239,8 @@ public class EnhancedListingService {
             // 解析失败时返回默认值
             ListingDTO dto = new ListingDTO();
             dto.setTitle("Generated Title (Parsing Error)");
-            dto.setBulletPoints(java.util.Arrays.asList("Feature 1", "Feature 2", "Feature 3", "Feature 4", "Feature 5"));
+            dto.setBulletPoints(Arrays.asList("Feature 1", "Feature 2", "Feature 3", "Feature 4", "Feature 5"));
             return dto;
         }
-    }
-    
-    /**
-     * 保存 Listing 记录
-     */
-    private void saveListingRecord(Long userId, ListingGenerateRequest request, ListingDTO listing) {
-        // 这里应该保存到数据库，简化示例
-        System.out.println("Saving listing record for user: " + userId);
     }
 }

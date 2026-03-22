@@ -7,7 +7,7 @@ import com.crossai.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -52,7 +52,13 @@ public class EnhancedListingController {
             }
             
             // 生成 Listing
-            ListingDTO listing = enhancedListingService.generateEnhanced(request, userId);
+            ListingDTO listing = enhancedListingService.generateEnhanced(
+                request.getKeywords(), 
+                request.getPlatform(), 
+                request.getLanguage(), 
+                request.getTone(), 
+                userId
+            );
             
             // 构建响应
             Map<String, Object> response = new HashMap<>();

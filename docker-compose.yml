@@ -1,5 +1,7 @@
 version: '3.8'
 
+# 启用 Docker BuildKit 以支持缓存挂载
+# 使用方式: COMPOSE_BAKE=true docker compose build
 services:
   # MySQL 数据库
   mysql:
@@ -11,11 +13,11 @@ services:
       MYSQL_USER: crossai
       MYSQL_PASSWORD: crossai123456
       TZ: Asia/Shanghai
-    ports:
-      - "3306:3306"
+    # ports:
+    #   - "3306:3306"  # 如需外部访问，取消注释
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./mysql/conf.d:/etc/mysql/conf.d
+      - ./mysql/init:/docker-entrypoint-initdb.d
     networks:
       - crossai-network
     restart: always
@@ -24,8 +26,8 @@ services:
   redis:
     image: redis:7-alpine
     container_name: crossai-redis
-    ports:
-      - "6379:6379"
+    # ports:
+    #   - "6379:6379"  # 如需外部访问，取消注释
     volumes:
       - redis_data:/data
     networks:
@@ -48,7 +50,7 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       AI_API_KEY: ${AI_API_KEY}
-      AI_BASE_URL: ${AI_BASE_URL:-https://api.deepseek.com}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.lkeap.cloud.tencent.com/coding/v3}
       AI_MODEL: ${AI_MODEL:-deepseek-chat}
       JWT_SECRET: ${JWT_SECRET:-crossai-production-secret-key-2026-change-me}
       WECHAT_APPID: ${WECHAT_APPID}
@@ -72,7 +74,7 @@ services:
     environment:
       VITE_API_BASE_URL: /api
     ports:
-      - "80:80"
+      - "3000:80"  # 使用 3000 端口避免权限问题
     depends_on:
       - backend
     networks:
